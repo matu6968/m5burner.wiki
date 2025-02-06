@@ -272,11 +272,39 @@ You can use these endpoints from another client (for example, a web client or a 
 
 ### Admin (Publishing & Managing Firmwares)
 
-The base URL for admin-related firmware operations is set using a variable (often referenced as `wn_apiBaseUrl` in the code). Although its value is not hard-coded in the snippet, the path segments follow these patterns:
+The base URL for admin-related firmware operations is set using a variable in the client (often referenced as `wn_apiBaseUrl` in the code). Although its value is not hard-coded in the snippet, the path segments follow these patterns:
 
 - **Publish New Firmware (Create):**  
   **URL:**  
   `POST {wn_apiBaseUrl}/api/admin/firmware`
+
+  - **Headers:**
+    ```
+    m5_auth_token: <your_token_here>
+    ```
+  - **Payload Example:**
+  ```json
+  {
+    "name": "My New Firmware",
+    "description": "Release notes for my new firmware",
+    "cover": "<attach_raw_image_binary>",
+    "category": "device-category", 
+    "tags": ["release", "update"],
+    "author": "Your Name",
+    "versions": [
+      {
+        "version": "v1.0.0",
+        "published_at": "2024-01-01",
+        "file": "<attach_raw_firmware_binary>",
+        "published": true,
+        "change_log": "Initial release"
+      }
+    ]
+  }
+  ```
+- **Notes:**  
+  - The category object in the JSON can be any of one of those entries: `core`, `core2 & tough`, `cores3`, `stickc`, `stickv & unity`, `t-lite`, `atom`, `atoms3`, `timercam`, `paper`, `coreink`, `stamp`, `stamps3`, `capsule`, `dial`, `airq`, `cardputer`, `dinmeter`, `nanoc6`, `station`
+  - The JSON fields `tags` and `change_log` are optional.  
 
 - **Update Existing Firmware:**  
   **URL:**  
@@ -311,7 +339,7 @@ The base URL for admin-related firmware operations is set using a variable (ofte
   **URL:**  
   `PUT {wn_apiBaseUrl}/api/admin/firmware/share/{firmwareId}`
 
--  **General admin reponse if no token was provided during those requests (JSON):**
+-  **General admin response with 401 status code if no token/invalid token was provided during those requests (JSON):**
    ```json
    {
      "error": "Unauthorized",
