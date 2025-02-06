@@ -1,5 +1,5 @@
 # M5Burner (Electron based app) API documentation
-### Note: The API documentation was summarized with a help by an AI, so some notes could be inaccurate.
+### Note: The base of the API documentation was done with a help by an AI, so some notes could be inaccurate.
 The endpoints in the app have activities such as user authentication, firmware listing and publishing, comment management, firmware sharing, device binding, and media token retrieval. These endpoints are in different URL's depending on the action (typical for social apps, for example firmware CDN is under http://m5burner-api-fc-hk-cdn.m5stack.com, but account server is under https://uiflow2.m5stack.com)
 
 You can use these endpoints from another client (for example, a web client or a standalone script) by sending HTTP requests with the appropriate method, headers, and payload based off the schema below.
@@ -21,10 +21,32 @@ You can use these endpoints from another client (for example, a web client or a 
   }
   ```
 
+-  **Response if server successfully authenticates the user credentials (JSON):**
+   ```json
+   {
+     "code": 200,
+     "data": {
+       "username": "mateusz6768",
+       "avatar": "/assets/uploads/profile/uid-228999/228999-profileavatar-1738866651678.png"
+     }
+   }
+   ```
+ 
 - **Notes:**  
-  On successful login, the server returns a status code of 200 and sets a cookie (named `m5_auth_token`) in the response headers. In subsequent requests, include this cookie for authenticated operations.
+  - On successful login, the server returns a status code of 200 and sets a cookie (named `m5_auth_token`) in the response headers (like this: `Set-Cookie: m5_auth_token=********************************; expires=Tue, 06 May 2025 18:10:22 GMT; path=/`. In subsequent requests, include this cookie for authenticated operations.  
+  - If the user decides to set a profile picture (under the avatar JSON object response, which makes the field not a empty value), to obtain the set image you will need another GET request under the endpoint (https://community.m5stack.com) like this: https://community.m5stack.com/assets/uploads/profile/uid-228999/228999-profileavatar-1738866651678.png
 
-### Validate Login (Fetch Device List)
+-  **Response if server fails to authenticate the user credentials (JSON):**
+   ```json
+   {
+     "code": 401,
+     "data": {}
+   }
+   ```
+ 
+- **Notes:**  
+  - Even on failed user login, the server will still set a cookie though an invalid one (named `m5_auth_token`) in the response headers (like this: `Set-Cookie: m5_auth_token=********************************; expires=Tue, 06 May 2025 18:10:22 GMT; path=/`).
+  - Due to caching of the requests, sometimes a 401 status code will be present when the login credentials are correct, but don't panic as it gets resolved within another few requests (if you are doing the login flow make it retry a few times if the first time fails, the M5Burner stock client does 4 repeat requests if the first request fails and then times out after the last attempt.)
 
 - **URL:**  
   `GET https://uiflow2.m5stack.com/api/v1/device/list`
@@ -33,6 +55,22 @@ You can use these endpoints from another client (for example, a web client or a 
   ```
   Cookie: m5_auth_token=<your_token_here>
   ```
+-  **Response if server succesfully verifies the login token (JSON):**
+   ```json
+   {
+     "code": 200,
+     "data": []
+   }
+   ```
+-  **Response if server fails to verify the login token (JSON):**
+   ```json
+   {
+	"code": 400,
+	"data": {
+	  "message": "UnAuthorization"
+	}
+   }
+   ```
 
 - **Notes:**  
   This endpoint is used to verify that the login is still valid and to retrieve information about the user’s devices.
@@ -45,6 +83,189 @@ You can use these endpoints from another client (for example, a web client or a 
 
 - **URL:**  
   `GET http://m5burner-api-fc-hk-cdn.m5stack.com/api/firmware`
+
+-  **Response: (example for one entry response, JSON):**
+   ```json
+   [
+	{
+		"_id": "64f06eac252d5fad136699d2",
+		"fid": "39d70217ff0b53c368b0efbfbf2a11af",
+		"name": "UIFlow2.0 StickC Plus2",
+		"description": "For stickc plus2",
+		"cover": "8eed02eeeb45f7739b530d59748533f0.png",
+		"category": "stickc",
+		"tags": [],
+		"author": "M5Stack",
+		"github": "",
+		"download": 24247,
+		"versions": [
+			{
+				"version": "Alpha-29",
+				"published_at": "2024-01-05",
+				"file": "53171c00bfb62d80631632142e386be6.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.0.3",
+				"published_at": "2024-03-21",
+				"file": "c471996ea41283fd683dc728c711e484.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.0.4",
+				"published_at": "2024-04-18",
+				"file": "98a2947fa5677f8c466f4e7c2c55b8049dbda92451b11bf6ec88a3f30f22c835file",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.0.5",
+				"published_at": "2024-05-11",
+				"file": "52aff2c6a63b122924070090007360b5.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.0.6",
+				"published_at": "2024-05-24",
+				"file": "bb5f0f979ca973f7ac1c8c9c9cde2dd7.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.0.7",
+				"published_at": "2024-06-06",
+				"file": "a80cabde2141293e029cd21aa1289de2.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.0.8",
+				"published_at": "2024-06-21",
+				"file": "4873f076a5190e7fb121b470d65e84fd.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.0.9",
+				"published_at": "2024-07-04",
+				"file": "b76f961c48ee991b195ca3c0814b7532.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.1.0",
+				"published_at": "2024-07-18",
+				"file": "e1f30a44e9c3b7cf771f543d437a9e04.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.1.1",
+				"published_at": "2024-08-01",
+				"file": "3d6d92b7981b00dac0e26fd50e4ef14f.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.1.2",
+				"published_at": "2024-08-16",
+				"file": "45b185a12e18ce2b8fc18135b370c157.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.1.3",
+				"published_at": "2024-08-29",
+				"file": "badb2858eadba71eb340041078e6f244.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.1.4",
+				"published_at": "2024-09-13",
+				"file": "576b41c608bf1b6f99477a46c2075e11.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.1.5",
+				"published_at": "2024-09-30",
+				"file": "5cd48bd7a01f7ebfbdbe2d49fd518165.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.1.6",
+				"published_at": "2024-10-18",
+				"file": "79c0ba63584a176efb6c782b60075ebc.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.1.6-hotfix",
+				"published_at": "2024-10-25",
+				"file": "5ceaabde1d8bbc81d6e532df21c61026.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.1.7",
+				"published_at": "2024-11-01",
+				"file": "471bc3385420288d64c72ce97dac4026.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.1.8",
+				"published_at": "2024-11-21",
+				"file": "a063bd3ed8759c72fe2189a9a3a373fa.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.1.8-hotfix",
+				"published_at": "2024-11-29",
+				"file": "3fc38887e3560fe35720d0da0fdf152d.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.1.9",
+				"published_at": "2024-12-11",
+				"file": "cdad9f0932be28062f7e1b95fffbe13f.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.2.0",
+				"published_at": "2024-12-20",
+				"file": "0b6f851bf2f94c9fd8d90552bae6ed51.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.2.1-rc1",
+				"published_at": "2025-01-17",
+				"file": "46d4467878b3aba2a0122beb283521b6.bin",
+				"published": true,
+				"change_log": ""
+			},
+			{
+				"version": "v2.2.1",
+				"published_at": "2025-01-18",
+				"file": "827ab5ee1a59dc2ae710f6a5fd73d53f.bin",
+				"published": true,
+				"change_log": ""
+			}
+		],
+		"network": "required",
+		"odevice": true
+	}
+   ]
+   ```
 
 - **Notes:**  
   This endpoint returns a list of available firmware packages in JSON format.
@@ -90,6 +311,13 @@ The base URL for admin-related firmware operations is set using a variable (ofte
   **URL:**  
   `PUT {wn_apiBaseUrl}/api/admin/firmware/share/{firmwareId}`
 
+-  **General admin reponse if no token was provided during those requests (JSON):**
+   ```json
+   {
+     "error": "Unauthorized",
+     "errMsg": "Please log in"
+   }
+   ```
 ---
 
 ## 3. Comment Endpoints
