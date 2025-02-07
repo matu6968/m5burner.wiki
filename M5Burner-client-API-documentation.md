@@ -84,7 +84,7 @@ You can use these endpoints from another client (for example, a web client or a 
 - **URL:**  
   `GET http://m5burner-api-fc-hk-cdn.m5stack.com/api/firmware`
 
--  **Response: (example for one entry response, JSON):**
+-  **Response: (example for one entry response, JSON, 200 status code):**
    ```json
    [
 	{
@@ -282,7 +282,7 @@ You can use these endpoints from another client (for example, a web client or a 
 
 ### Admin (Publishing & Managing Firmwares)
 
-The base URL for admin-related firmware operations is set using a variable in the client (often referenced as `wn_apiBaseUrl` in the code). Although its value is not hard-coded in the snippet, the path segments follow these patterns:
+The base URL for admin-related firmware operations is set using a variable in the client (often referenced as `wn_apiBaseUrl` in the code). Although its value is not hard-coded in the snippet, the path segments follow these patterns (you can replace `wn_apiBaseurl with http://m5burner-api.m5stack.com for communicating with the given endpoints below):
 
 - **Publish New Firmware (Create):**  
   **URL:**  
@@ -304,7 +304,7 @@ The base URL for admin-related firmware operations is set using a variable in th
   github: https://github.com/matu6968/m5burner
   firmware: <attach_file_firmware_binary>
   ```
--  **Response if server successfully uploads the desired firmware (JSON):**
+-  **Response if server successfully uploads the desired firmware (JSON, 200 response):**
    ```json
    {
      "uid": 123456,
@@ -333,6 +333,30 @@ The base URL for admin-related firmware operations is set using a variable in th
   **URL:**  
   `PUT {wn_apiBaseUrl}/api/admin/firmware/{firmwareId}/version/{version}`
 
+  - **Headers:**
+    ```
+    m5_auth_token: <your_token_here>
+    ```
+  - **Payload Example:**
+  ```
+  Multi-part body:
+  name: My updated firmware
+  description: Description for my updated firmware
+  cover: <attach_file_image_binary>
+  category: core
+  author: Your Name # typically the username defined in the account, unsure if you can put any string there
+  version: 1.0.1
+  github: https://github.com/matu6968/m5burner
+  firmware: <attach_file_firmware_binary>
+  ```
+
+-  **Response if the server successfully applies the update (JSON):**
+   ```json
+   {
+     "status": 1,
+     "message": "success"
+   }
+   ```
 - **Get Own Firmware (by Username):**  
   **URL:**  
   `GET {wn_apiBaseUrl}/api/admin/firmware`
@@ -391,7 +415,29 @@ The base URL for admin-related firmware operations is set using a variable in th
     ```
     m5_auth_token: <your_token_here>
     ```
+-  **Response if the server successfully publishes/unpublishes the firmware (JSON):**
+   ```json
+   {
+     "status": 1,
+     "message": "success"
+   }
+   ```
 
+-  **If unpublishing fails:**
+  ```json
+  {
+    "error": "Error",
+    "errMsg": "Unpublish firmware failed."
+  }
+  ```
+
+-  **If publishing fails:**
+  ```json
+  {
+    "error": "Error",
+    "errMsg": "Publish firmware failed."
+  }
+  ```
 - **Get Share Code for a Firmware:**  
   **URL:**  
   `POST {wn_apiBaseUrl}/api/admin/firmware/share/{firmwareId}/{firmwareFile}`
@@ -454,11 +500,37 @@ The base URL for admin-related firmware operations is set using a variable in th
 - **URL:**  
   `GET {wn_apiBaseUrl}/api/firmware/comments`
 
+- **Response: (shortened example)**
+  ```json
+  [
+    {
+       "count": 1,
+       "fid": "97d813e872846404858ef7ab4de97663"
+    },
+    {
+       "count": 1,
+       "fid": "f4d539999ec4200ae81c11154c89b81e"
+    }
+  ]
+
 ### Get Comments for a Specific Firmware
 
 - **URL:**  
   `GET {wn_apiBaseUrl}/api/firmware/comment/{firmwareId}`
 
+- **Response:**
+  ```json
+  {
+    "total": 1,
+    "data": [
+      {
+        "content": "M5 software is garbage  - nothing works properly\nAWS S3 doesn't work\nUploading to m5 cloud doesnt work! \nTerrible service ",
+        "datetime": 1695248479994,
+        "user": "M5User-54513"
+      }
+    ]
+  }
+  ```
 ### Post a Comment
 
 - **URL:**  
@@ -472,6 +544,13 @@ The base URL for admin-related firmware operations is set using a variable in th
   }
   ```
 
+- **Response if successfully posted a comment:**
+  ```json
+  {
+    "status": 0,
+    "data": {}
+  }
+  ```
 ---
 
 ## 4. Firmware Share Endpoints
