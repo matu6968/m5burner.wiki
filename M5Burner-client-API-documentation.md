@@ -1,5 +1,5 @@
 # M5Burner (Electron based app) API documentation
-### Note: The base of the API documentation was done with a help by an AI, so some notes could be inaccurate.
+### Note: The base of the API documentation was done with a help by an AI, so some notes could be inaccurate and certain reponses will be missing.
 The endpoints in the app have activities such as user authentication, firmware listing and publishing, comment management, firmware sharing, device binding, and media token retrieval. These endpoints are in different URL's depending on the action (typical for social apps, for example firmware CDN is under http://m5burner-api-fc-hk-cdn.m5stack.com, but account server is under https://uiflow2.m5stack.com)
 
 You can use these endpoints from another client (for example, a web client or a standalone script) by sending HTTP requests with the appropriate method, headers, and payload based off the schema below.
@@ -423,7 +423,7 @@ The base URL for admin-related firmware operations is set using a variable in th
    }
    ```
 
--  **If unpublishing fails:**
+-  **If unpublishing fails (400 status code):**
   ```json
   {
     "error": "Error",
@@ -431,7 +431,7 @@ The base URL for admin-related firmware operations is set using a variable in th
   }
   ```
 
--  **If publishing fails:**
+-  **If publishing fails (400 status code):**
   ```json
   {
     "error": "Error",
@@ -455,7 +455,7 @@ The base URL for admin-related firmware operations is set using a variable in th
      }
    }
    ```
--  **Response if invalid fid field is requested (JSON):**
+-  **Response if invalid fid field is requested (JSON, 400 status code):**
    ```
    Cannot POST /api/admin/firmware/share/{firmwareId}
    ```
@@ -536,6 +536,11 @@ The base URL for admin-related firmware operations is set using a variable in th
 - **URL:**  
   `POST {wn_apiBaseUrl}/api/firmware/comment/{firmwareId}`
 
+  - **Headers:**
+    ```
+    m5_auth_token: <your_token_here>
+    ```
+
 - **Payload Example:**
   ```json
   {
@@ -551,6 +556,14 @@ The base URL for admin-related firmware operations is set using a variable in th
     "data": {}
   }
   ```
+
+- **Response if failed m5_auth_token (auth token) is invalid with a 401 status code:**
+   ```json
+   {
+     "error": "Unauthorized",
+     "errMsg": "Please log in"
+   }
+   ```
 ---
 
 ## 4. Firmware Share Endpoints
