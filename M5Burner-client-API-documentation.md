@@ -55,7 +55,7 @@ You can use these endpoints from another client (for example, a web client or a 
   ```
   Cookie: m5_auth_token=<your_token_here>
   ```
--  **Response if server succesfully verifies the login token (JSON):**
+-  **Response if server successfully verifies the login token (JSON):**
    ```json
    {
      "code": 200,
@@ -270,6 +270,16 @@ You can use these endpoints from another client (for example, a web client or a 
 - **Notes:**  
   This endpoint returns a list of available firmware packages in JSON format.
 
+### Cover image Endpoints
+
+### Get Cover images based off the `cover` JSON object:
+
+- **URL:**  
+  `GET http://m5burner.m5stack.com/cover/<cover_json_field>`
+
+- **Notes:**  
+  If a cover image is not found it will not return JSON, but a XML-RPC response with a NoSuchKey error and a 404 status code error
+
 ### Admin (Publishing & Managing Firmwares)
 
 The base URL for admin-related firmware operations is set using a variable in the client (often referenced as `wn_apiBaseUrl` in the code). Although its value is not hard-coded in the snippet, the path segments follow these patterns:
@@ -283,28 +293,41 @@ The base URL for admin-related firmware operations is set using a variable in th
     m5_auth_token: <your_token_here>
     ```
   - **Payload Example:**
-  ```json
-  {
-    "name": "My New Firmware",
-    "description": "Release notes for my new firmware",
-    "cover": "<attach_raw_image_binary>",
-    "category": "device-category", 
-    "tags": ["release", "update"],
-    "author": "Your Name",
-    "versions": [
-      {
-        "version": "v1.0.0",
-        "published_at": "2024-01-01",
-        "file": "<attach_raw_firmware_binary>",
-        "published": true,
-        "change_log": "Initial release"
-      }
-    ]
-  }
   ```
+  Multi-part body:
+  name: My new firmware
+  description: Description for my new firmware
+  cover: <attach_file_image_binary>
+  category: core
+  author: Your Name # typically the username defined in the account, unsure if you can put any string there
+  version: 1.0.0
+  github: https://github.com/matu6968/m5burner
+  firmware: <attach_file_firmware_binary>
+  ```
+-  **Response if server successfully uploads the desired firmware (JSON):**
+   ```json
+   {
+     "uid": 123456,
+     "fid": "********************************",
+     "name": "My new firmware",
+     "description": "Description for my new firmware",
+     "author": "Your name",
+     "category": "core",
+     "github": "https://github.com/matu6968/m5burner",
+     "cover": "9e6dd0877c32ac7c8fdae3439ac71d90.png",
+     "versions": [
+       {
+         "version": "1.0.0",
+         "published_at": "2025-02-07",
+         "file": "ab5809076be8ea68d58c55868695b966.bin",
+         "published": false,
+         "change_log": ""
+       }
+     ]
+   }
+   ```
 - **Notes:**  
-  - The category object in the JSON can be any of one of those entries: `core`, `core2 & tough`, `cores3`, `stickc`, `stickv & unity`, `t-lite`, `atom`, `atoms3`, `timercam`, `paper`, `coreink`, `stamp`, `stamps3`, `capsule`, `dial`, `airq`, `cardputer`, `dinmeter`, `nanoc6`, `station`
-  - The JSON fields `tags` and `change_log` are optional.  
+  - The category field can be any of one of those entries: `core`, `core2 & tough`, `cores3`, `stickc`, `stickv & unity`, `t-lite`, `atom`, `atoms3`, `timercam`, `paper`, `coreink`, `stamp`, `stamps3`, `capsule`, `dial`, `airq`, `cardputer`, `dinmeter`, `nanoc6`, `station`
 
 - **Update Existing Firmware:**  
   **URL:**  
@@ -312,12 +335,45 @@ The base URL for admin-related firmware operations is set using a variable in th
 
 - **Get Own Firmware (by Username):**  
   **URL:**  
-  `GET {wn_apiBaseUrl}/api/admin/firmware?username=<your_username>`
+  `GET {wn_apiBaseUrl}/api/admin/firmware`
+
+  - **Headers:**
+    ```
+    m5_auth_token: <your_token_here>
+    ```
+-  **Response if server successfully gets the desired uploaded firmware images (JSON):**
+   ```json
+   {
+     "_id": "************************",
+     "uid": 123456,
+     "fid": "********************************",
+     "name": "My new firmware",
+     "description": "Description for my new firmware",
+     "author": "Your name",
+     "category": "core",
+     "github": "https://github.com/matu6968/m5burner",
+     "cover": "9e6dd0877c32ac7c8fdae3439ac71d90.png",
+     "versions": [
+       {
+         "version": "1.0.0",
+         "published_at": "2025-02-07",
+         "file": "ab5809076be8ea68d58c55868695b966.bin",
+         "published": false,
+         "change_log": ""
+       }
+     ]
+   }
+   ```
 
 - **Remove Firmware:**  
   **URL:**  
   `POST {wn_apiBaseUrl}/api/admin/firmware/remove/{firmwareId}`
-  
+
+    - **Headers:**
+    ```
+    m5_auth_token: <your_token_here>
+    ```
+
   **Payload Example:**
   ```json
   {
@@ -331,14 +387,57 @@ The base URL for admin-related firmware operations is set using a variable in th
   **Unpublish:**  
   `PUT {wn_apiBaseUrl}/api/admin/firmware/{firmwareId}/publish/{version}/0`
 
+  - **Headers:**
+    ```
+    m5_auth_token: <your_token_here>
+    ```
+
 - **Get Share Code for a Firmware:**  
   **URL:**  
-  `POST {wn_apiBaseUrl}/api/admin/firmware/share/{firmwareId}/{version}`
+  `POST {wn_apiBaseUrl}/api/admin/firmware/share/{firmwareId}/{firmwareFile}`
 
+  - **Headers:**
+    ```
+    m5_auth_token: <your_token_here>
+    ```
+-  **Response if server successfully obtains a share code (JSON):**
+   ```json
+   {
+     "status": 1,
+     "data": {
+       "code": "***************"
+     }
+   }
+   ```
+-  **Response if invalid fid field is requested (JSON):**
+   ```
+   Cannot POST /api/admin/firmware/share/{firmwareId}
+   ```
 - **Revoke a Share Code:**  
   **URL:**  
-  `PUT {wn_apiBaseUrl}/api/admin/firmware/share/{firmwareId}`
+  `PUT {wn_apiBaseUrl}/api/admin/firmware/share/{shareId}`
 
+  - **Headers:**
+    ```
+    m5_auth_token: <your_token_here>
+    ```
+-  **Response if server successfully obtains revokes the old share code and gives a new share code (JSON):**
+   ```json
+   {
+     "status": 1,
+     "data": {
+       "code": "***************"
+     }
+   }
+   ```
+
+-  **Response if you put no share code and the server successfully responds (JSON):**
+   ```json
+   {
+     "status": 1,
+     "message": "success"
+   }
+   ```
 -  **General admin response with 401 status code if no token/invalid token was provided during those requests (JSON):**
    ```json
    {
@@ -383,8 +482,22 @@ The base URL for admin-related firmware operations is set using a variable in th
   `GET http://m5burner-api.m5stack.com/api/firmware/share/{shareCode}`
 
 - **Notes:**  
-  This endpoint looks up the firmware file associated with a given share code. If the share code is valid, you will receive (typically in JSON) the file name or path.
-
+  - This endpoint looks up the firmware file associated with a given share code. If the share code is valid, you will receive a response like this:
+  ```json
+  {
+    "status": 1,
+    "data": {
+      "file": "ab5809076be8ea68d58c55868695b966.bin"
+    }
+  }
+  ```
+  - If the share code is invalid, you will receive this response:
+  ```json
+  {
+    "error": "Not found",
+    "errMsg": "Invalid share code."
+  }
+  ```
 ### Download Firmware File
 
 - **URL Format:**  
