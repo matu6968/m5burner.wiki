@@ -4,6 +4,8 @@ The endpoints in the app have activities such as user authentication, firmware l
 
 You can use these endpoints from another client (for example, a web client or a standalone script) by sending HTTP requests with the appropriate method, headers, and payload based off the schema below.
 
+Assume all requests mentioned here returned a 200 status code unless specified.
+
 ---
 
 ## 1. Authentication & Account Endpoints
@@ -36,7 +38,7 @@ You can use these endpoints from another client (for example, a web client or a 
   - On successful login, the server returns a status code of 200 and sets a cookie (named `m5_auth_token`) in the response headers (like this: `Set-Cookie: m5_auth_token=********************************; expires=Tue, 06 May 2025 18:10:22 GMT; path=/`. In subsequent requests, include this cookie for authenticated operations.  
   - If the user decides to set a profile picture (under the avatar JSON object response, which makes the field not a empty value), to obtain the set image you will need another GET request under the endpoint (https://community.m5stack.com) like this: https://community.m5stack.com/assets/uploads/profile/uid-228999/228999-profileavatar-1738866651678.png
 
--  **Response if server fails to authenticate the user credentials (JSON):**
+-  **Response if server fails to authenticate the user credentials (JSON, 401 status code):**
    ```json
    {
      "code": 401,
@@ -62,7 +64,7 @@ You can use these endpoints from another client (for example, a web client or a 
      "data": []
    }
    ```
--  **Response if server fails to verify the login token (JSON):**
+-  **Response if server fails to verify the login token (JSON, 400 status code):**
    ```json
    {
 	"code": 400,
@@ -326,8 +328,25 @@ The base URL for admin-related firmware operations is set using a variable in th
      ]
    }
    ```
+-  **Response if the firmware field in the multi-part body is missing (JSON, 400 status code):**
+  ```json
+  {
+    "error": "Invalid parameters.",
+    "errMsg": "Missing required file(s)."
+  }
+  ```
+
+-  **Response if the required fields (name, device category, version) in the multi-part body are missing (JSON, 400 status code):**
+  ```json
+  {
+    "error": "Invalid parameters.",
+    "errMsg": "Name, version and type of device are required."
+  }
+  ```
+
 - **Notes:**  
-  - The category field can be any of one of those entries: `core`, `core2 & tough`, `cores3`, `stickc`, `stickv & unity`, `t-lite`, `atom`, `atoms3`, `timercam`, `paper`, `coreink`, `stamp`, `stamps3`, `capsule`, `dial`, `airq`, `cardputer`, `dinmeter`, `nanoc6`, `station`
+  - The category field can be any of one of those entries: `core`, `core2 & tough`, `cores3`, `stickc`, `stickv & unity`, `t-lite`, `atom`, `atoms3`, `timercam`, `paper`, `coreink`, `stamp`, `stamps3`, `capsule`, `dial`, `airq`, `cardputer`, `dinmeter`, `nanoc6`, `station`, `third party`
+  - The server does not care about matching entire case in the category field, it just cares if the server has text in that field or not, same thing for descriptions, as it can accept no description due to the length check and category picker being a client feature.
 
 - **Update Existing Firmware:**  
   **URL:**  
@@ -404,6 +423,28 @@ The base URL for admin-related firmware operations is set using a variable in th
     "version": "the_version_to_remove"
   }
   ```
+-  **Response if the server successfully deletes the specified firmware version (JSON):**
+   ```json
+   {
+     "status": 1,
+     "message": "success"
+   }
+   ```
+
+-  **Response if the server does not find the specified firmware version to delete (JSON):**
+   ```json
+   {
+     "status": 0,
+     "message": "Not found"
+   }
+   ```
+-  **Response if the payload is invalid (JSON, 400 status code):**
+   ```json
+   {
+     "error": "Invalid parameters.",
+     "errMsg": "`version` is a required field."
+   }
+   ```
 
 - **Publish/Unpublish Firmware:**  
   **Publish:**  
@@ -423,7 +464,7 @@ The base URL for admin-related firmware operations is set using a variable in th
    }
    ```
 
--  **If unpublishing fails (400 status code):**
+-  **If unpublishing fails (JSON, 400 status code):**
   ```json
   {
     "error": "Error",
@@ -431,7 +472,7 @@ The base URL for admin-related firmware operations is set using a variable in th
   }
   ```
 
--  **If publishing fails (400 status code):**
+-  **If publishing fails (JSON, 400 status code):**
   ```json
   {
     "error": "Error",
@@ -484,7 +525,7 @@ The base URL for admin-related firmware operations is set using a variable in th
      "message": "success"
    }
    ```
--  **General admin response with 401 status code if no token/invalid token was provided during those requests (JSON):**
+-  **General admin response with 401 status code if no token/invalid token was provided during those requests (JSON, 401 status code):**
    ```json
    {
      "error": "Unauthorized",
@@ -557,7 +598,7 @@ The base URL for admin-related firmware operations is set using a variable in th
   }
   ```
 
-- **Response if failed m5_auth_token (auth token) is invalid with a 401 status code:**
+- **Response if m5_auth_token (auth token) is invalid (JSON, 401 status code):**
    ```json
    {
      "error": "Unauthorized",
@@ -583,7 +624,7 @@ The base URL for admin-related firmware operations is set using a variable in th
     }
   }
   ```
-  - If the share code is invalid, you will receive this response:
+  - If the share code is invalid, you will receive this response with a 400 status code:
   ```json
   {
     "error": "Not found",
@@ -609,6 +650,8 @@ All device-related endpoints (except the old device registry) use the same host 
 - **URL:**  
   `GET https://uiflow2.m5stack.com/api/v1/device/{mac}/binding`
 
+- If the device binding could not be found, it will return a 404 status code with no response.
+
 - **Notes:**  
   Replace `{mac}` with the device’s MAC address.
 
@@ -622,6 +665,25 @@ All device-related endpoints (except the old device registry) use the same host 
   Cookie: token=<ssoToken>
   ```
 
+- **Response if it was successful:**
+  ```json
+  {
+     "code": 200,
+     "msg": "",
+     "data": null
+  }
+  ```
+- **Response if token is not provided or is invalid:**
+  ```json
+  {
+     "code": 500,
+     "msg": "未提供Token",
+     "data": null
+  }
+  ```
+
+
+
 ### Register an Old Device
 
 - **URL:**  
@@ -630,6 +692,7 @@ All device-related endpoints (except the old device registry) use the same host 
 - **Headers:**
   ```
   Authorization: Basic bTVzdGFjay5tNWJ1cm5lcjpyZWdpc3RyeQ==
+  (decoded output from authorization header is this: m5stack.m5burner:registry)
   Content-Type: application/x-www-form-urlencoded
   ```
 
@@ -707,6 +770,20 @@ All device-related endpoints (except the old device registry) use the same host 
   {
     "mac": "DEVICE_MAC_ADDRESS"
   }
+  ```
+- **Response if MAC address format is valid (JSON):**
+  ```json
+  "001122334455d32a6890f2d619cced97"
+  ```
+
+- **Response if MAC address format is invalid (JSON):**
+  ```json
+  "Mac addr format error"
+  ```
+
+- **Response if the JSON payload is invalid (JSON):**
+  ```json
+  "Data type error"
   ```
 
 - **Notes:**  
