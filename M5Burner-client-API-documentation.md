@@ -650,8 +650,18 @@ All device-related endpoints (except the old device registry) use the same host 
 - **URL:**  
   `GET https://uiflow2.m5stack.com/api/v1/device/{mac}/binding`
 
-- If the device binding could not be found, it will return a 404 status code with no response.
+- If the device's MAC address is invalid, it will return a 404 status code with no response.
 
+- If the device's MAC address is valid but incompatible (example: a M5StickC Plus2 device), you will receive the following response with a 400 status code:
+
+```json
+{
+  "code": 400,
+  "data": {
+    "message": "Invalid chip"
+  }
+}
+```
 - **Notes:**  
   Replace `{mac}` with the device’s MAC address.
 
