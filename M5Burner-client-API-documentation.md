@@ -662,9 +662,23 @@ All device-related endpoints (except the old device registry) use the same host 
   }
 }
 ```
-- **Notes:**  
-  Replace `{mac}` with the device’s MAC address.
+- If the device's MAC address is both valid and compatible you will see this response: (JSON)
+```json
+{
+  "code": 200,
+  "data": {
+    "state": 0,
+    "public": 0
+  }
+}
+```
 
+- **Notes:**  
+  - Replace `{mac}` with the device’s MAC address.
+  - If the device is not binded, then `state` will be set to 0 and your client needs to show a binding prompt before usage on UIFlow2.
+  - If the device is not shared (i think?) the `public` state will be set to 0.
+
+ 
 ### Check Old Device Binding
 
 - **URL:**  
