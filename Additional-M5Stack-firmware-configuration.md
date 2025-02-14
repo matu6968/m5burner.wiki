@@ -28,7 +28,7 @@ key,type,encoding,value
 uiflow,namespace,,
 server,data,string,<server_url>
 ssid0,data,string,<wifi_ssid>
-pswd0,data,string,<wifi_password)
+pswd0,data,string,<wifi_password>
 ssid1,data,string,
 pswd1,data,string,
 ssid2,data,string,
@@ -39,10 +39,20 @@ sntp2,data,string,pool.ntp.org
 tz,data,string,<timezone>
 boot_option,data,u8,1
 ```
-The configuration fields with brackets are required fields with the following information based off the client:
+The configuration fields with brackets are typically going to be changed with the following information based off the client (though other fields which are not in the brackets can be also set differently):
 
-- `server`: uiflow2.m5stack.com 
+- `server`: uiflow2.m5stack.com (however if the server is blocked due to your countries internet restrictions or it gets unavailable, then you would insert a proxy URL or a re implemented backend URL)
 - `ssid(from 0 to 2)`: WiFi SSID (main one is ssid0 with 2 fallback networks under ssid1 and ssid2 if one is down) 
 - `pswd(from 0 to 2)`: WiFi password (main network password is pswd0 with 2 fallback password to the networks under pswd1 and pswd2 if one is down)
 - `sntp(from 0 to 2)`: NTP server (main NTP server is sntp0 set as ntp.aliyun.com with 2 fallback NTP servers under sntp1 set as jp.pool.ntp.org and sntp2 set as pool.ntp.org if one is down) 
 - `tz` - Local timezone, to check your timezone in your country, google current timezone and you will find the answer under the field GMT  
+- `boot_option` - UIFlow2 boot options (`u8,0` - Run main.py directly, `u8,1` - Show startup menu and network setup, `u8,2` - Only show network setup)
+
+To make a flashable binary from the CSV file, make your client execute this:
+```bash
+./<nvs_binary> generate <csv_file> <nvs_generated_output_file> 24576
+```
+and then flash it with the following:
+```bash
+<esptool_location> --chip auto --port /dev/ttyUSB0 --baud 1500000 --before default_reset write_flash -z --flash_mode dio --flash_freq 80m --flash_size detect 0x9000 <uiflow2_cfg_file>
+```
