@@ -56,3 +56,12 @@ and then flash it with the following:
 ```bash
 <esptool_location> --chip auto --port /dev/ttyUSB0 --baud 1500000 --before default_reset write_flash -z --flash_mode dio --flash_freq 80m --flash_size detect 0x9000 <uiflow2_cfg_file>
 ```
+
+# 2. UIFlow (for core, core2 & tough, stickc, atom, paper, coreink and stamp)
+<img src="http://m5burner.m5stack.com/cover/uiflow_core.png" alt="UIFlow cover for M5Stack Core" width="200" height="150"> 
+
+- No binding process or a account is required unlike on UIFlow2 but you need to generate a specially encoded .cfg file with the network credentials which it's specs are:
+  - serialized JSON,
+  - a 2‑byte header (which is created to store the length of the JSON string by splitting the length into two bytes).
+  - CRC checksum (CRC checksum is used over the header and the data buffer to verify integrity of the config)
+  - fixed-size buffer (0x1000 bytes) by constructing a concatenating the 2‑byte header, the data (JSON string) itself, and additional padding filled with 0xFF bytes with the first byte of that section overwritten by the CRC.
