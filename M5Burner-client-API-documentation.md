@@ -706,8 +706,6 @@ All device-related endpoints (except the old device registry) use the same host 
   }
   ```
 
-
-
 ### Register an Old Device
 
 - **URL:**  
@@ -768,25 +766,49 @@ All device-related endpoints (except the old device registry) use the same host 
   }
   ```
 
-### Update a Device
+### Update a Device 
+
+(allows setting device state to public, private, token needed or changing device name, this is a endpoint not used in M5Burner but general UIFlow2 device management)
 
 - **URL:**  
-  `POST https://uiflow2.m5stack.com/api/v1/device/update`
+  `PUT https://uiflow2.m5stack.com/m5stack/api/v2/device/updateDevice`
 
-- **Headers:**
+- **Headers:**  
   ```
-  Cookie: m5_auth_token=<your_token_here>
+  Cookie: token=<ssoToken>
   ```
-
 - **Payload Example:**
   ```json
   {
-    "name": "New Device Name",
-    "mac": "DEVICE_MAC_ADDRESS",
-    "public": 0
+    "category": 1,
+    "deviceId": "UIFLOW_DEVICE_ID",
+    "deviceName": "dev-<by-default-macaddress>"
   }
   ```
-- **Check device list**
+
+- Response if device update was successful:
+  ```json
+  {
+    "code": 200,
+    "msg": "",
+    "data": null
+  }
+  ```
+
+- Response if device update has failed:
+  ```json
+  {
+    "code": 500,
+    "msg": "操作失败: null",
+    "data": null
+  }
+  ```
+- **Notes:**  
+  - `category` can be set to set to the following: `0 - private`, `1 - token required`, `2 - public`
+
+### Check detailed device list
+
+(this is a endpoint not used in M5Burner but general UIFlow2 device management)
 
 - **URL:**  
   `GET https://uiflow2.m5stack.com/m5stack/api/v2/device/list`
@@ -796,7 +818,7 @@ All device-related endpoints (except the old device registry) use the same host 
   Cookie: token=<ssoToken>
   ```
 
-- Response if reponse was successful:
+- Response if it was successful (device in public state):
   ```json
   {
       "code": 200,
@@ -807,10 +829,10 @@ All device-related endpoints (except the old device registry) use the same host 
               "tokenDeviceList": [],
               "publicDeviceList": [
                   {
-                      "deviceId": <deviceId>,
+                      "deviceId": 1234567890112345,
                       "mac": "<macAddress>",
-                      "deviceName": "dev-<maccAddress>",
-                      "type": "cardputer",
+                      "deviceName": "dev-<macAddress>",
+                      "type": "<deviceType>",
                       "category": "2",
                       "deviceKey": "<deviceKey>",
                       "status": "0",
@@ -826,12 +848,135 @@ All device-related endpoints (except the old device registry) use the same host 
       }
   }
   ```
+
+- Response if it was successful (device in private state):
+  ```json
+  {
+      "code": 200,
+      "msg": "",
+      "data": {
+          "myDevice": {
+              "privateDeviceList": [
+                  {
+                      "deviceId": 1234567890112345,
+                      "mac": "<macAddress>",
+                      "deviceName": "dev-<macAddress>",
+                      "type": "cardputer",
+                      "category": "0",
+                      "deviceKey": "<deviceKey>",
+                      "status": "0",
+                      "delFlag": "0",
+                      "version": "V2.2.1"
+                  }
+              ],
+              "tokenDeviceList": [],
+              "publicDeviceList": []
+          },
+          "otherDevice": {
+              "tokenDeviceList": [],
+              "publicDeviceList": []
+          }
+      }
+  }
+  ```
+- Response if it was successful (device in state where it requires a token to use):
+  ```json
+  {
+      "code": 200,
+      "msg": "",
+      "data": {
+          "myDevice": {
+              "privateDeviceList": [],
+              "tokenDeviceList": [
+                  {
+                      "deviceId": 1234567890112345,
+                      "mac": "<macAddress>",
+                      "deviceName": "dev-<macAddress>",
+                      "type": "cardputer",
+                      "category": "1",
+                      "deviceKey": "<deviceKey>",
+                      "status": "0",
+                      "delFlag": "0",
+                      "version": "V2.2.1"
+                  }
+              ],
+              "publicDeviceList": []
+          },
+          "otherDevice": {
+              "tokenDeviceList": [],
+              "publicDeviceList": []
+          }
+      }
+  }
+  ```
+
+- Response if it was successful (shared device in public state):
+  ```json
+  {
+      "code": 200,
+      "msg": "",
+      "data": {
+          "myDevice": {
+              "privateDeviceList": [],
+              "tokenDeviceList": [],
+              "publicDeviceList": []
+          },
+          "otherDevice": {
+              "tokenDeviceList": [],
+              "publicDeviceList": [
+                  {
+                      "deviceId": 1234567890112345,
+                      "mac": "<macAddress>",
+                      "deviceName": "dev-<macAddress>",
+                      "type": "cardputer",
+                      "category": "2",
+                      "deviceKey": "<deviceKey>",
+                      "status": "0",
+                      "delFlag": "0",
+                      "version": "V2.2.1"
+                  }
+              ]
+          }
+      }
+  }
+  ```
+- Response if it was successful (shared device in state where it requires a token):
+  ```json
+  {
+      "code": 200,
+      "msg": "",
+      "data": {
+          "myDevice": {
+              "privateDeviceList": [],
+              "tokenDeviceList": [],
+              "publicDeviceList": []
+          },
+          "otherDevice": {
+              "tokenDeviceList": [
+                  {
+                      "deviceId": 1234567890112345,
+                      "mac": "<macAddress>",
+                      "deviceName": "dev-<macAddress>",
+                      "type": "cardputer",
+                      "category": "1",
+                      "deviceKey": "<deviceKey>",
+                      "status": "0",
+                      "delFlag": "0",
+                      "version": "V2.2.1"
+                  }
+              ],
+              "publicDeviceList": []
+          }
+      }
+  }
+  ```
+
 - **Notes:**  
-  - If `status` is set to 0, then the device is online, otherwaise if it is set to 1 then it is offline.
-  - If the device is not in a public state, then the device properties gets moved to `privateDeviceList`.
+  - If `status` is set to 0, then the device is online, otherwaise if it's set to 1 then it is offline.
+  - The `category` state gets changed depending on device state (0 if the device is in a private state, 1 if the device requires a token to use, and 2 if the device in a public state)
+  - If the device is in a private state or requires a token, then the device properties gets moved to `privateDeviceList` or to `tokenDeviceList` accordingly. This is the same with shared devices except private devices can't be shared.
   - If the device is about to get unbinded (?) in the bind settings then `delFlag` state will be set to 1.
   - To get the UIFlow version that is ran on the device, refer to getting `version` in the response JSON objects.
-  - Other fields like `tokenDeviceList` may have the same fields like if the device is public/private but currently unsure.
 ---
 
 ## 6. Media Token Endpoint
