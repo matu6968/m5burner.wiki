@@ -975,8 +975,86 @@ All device-related endpoints (except the old device registry) use the same host 
   - If `status` is set to 0, then the device is online, otherwaise if it's set to 1 then it is offline.
   - The `category` state gets changed depending on device state (0 if the device is in a private state, 1 if the device requires a token to use, and 2 if the device in a public state)
   - If the device is in a private state or requires a token, then the device properties gets moved to `privateDeviceList` or to `tokenDeviceList` accordingly. This is the same with shared devices except private devices can't be shared.
-  - If the device is about to get unbinded (?) in the bind settings then `delFlag` state will be set to 1.
+  - If the device is no longer available to be used (because the device in the bind settings got changed to private) then `delFlag` state will be set to 1.
   - To get the UIFlow version that is ran on the device, refer to getting `version` in the response JSON objects.
+
+### Bind a shared device
+
+(this is a endpoint not used in M5Burner but general UIFlow2 device management)
+
+- **URL:**  
+  `POST https://uiflow2.m5stack.com/m5stack/api/v2/device/mac`
+
+- **Headers:**  
+  ```
+  Cookie: token=<ssoToken>
+  ```
+  - **Payload Example:**
+  ```
+  Multi-part body:
+  mac: <macAddress>
+  ```
+- Response if shared device bind was successful:
+  ```json
+  {
+    "code": 200,
+    "msg": "",
+    "data": null
+  }
+  ```
+
+- Response if shared device bind has failed for a unknown reason:
+  ```json
+  {
+    "code": 500,
+    "msg": "操作失败: null",
+    "data": null
+  }
+  ```
+
+- Response if shared device bind has failed for due to binding a private device:
+  ```json
+  {
+    "code": 10002,
+    "msg": "该设备不是公共设备",
+    "data": null
+  }
+  ```
+
+
+### Unbind a shared device
+
+(this is a endpoint not used in M5Burner but general UIFlow2 device management)
+
+- **URL:**  
+  `DELETE https://uiflow2.m5stack.com/m5stack/api/v2/device/removeOthersPublicDevice`
+
+- **Headers:**  
+  ```
+  Cookie: token=<ssoToken>
+  ```
+  - **Payload Example:**
+  ```
+  Multi-part body:
+  mac: <macAddress>
+  ```
+- Response if shared device unbind was successful:
+  ```json
+  {
+    "code": 200,
+    "msg": "",
+    "data": null
+  }
+  ```
+
+- Response if shared device unbind has failed:
+  ```json
+  {
+    "code": 500,
+    "msg": "操作失败: null",
+    "data": null
+  }
+  ```
 ---
 
 ## 6. Media Token Endpoint
