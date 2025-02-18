@@ -786,7 +786,52 @@ All device-related endpoints (except the old device registry) use the same host 
     "public": 0
   }
   ```
+- **Check device list**
 
+- **URL:**  
+  `GET https://uiflow2.m5stack.com/m5stack/api/v2/device/list`
+
+- **Headers:**  
+  ```
+  Cookie: token=<ssoToken>
+  ```
+
+- Response if reponse was successful:
+  ```json
+  {
+      "code": 200,
+      "msg": "",
+      "data": {
+          "myDevice": {
+              "privateDeviceList": [],
+              "tokenDeviceList": [],
+              "publicDeviceList": [
+                  {
+                      "deviceId": <deviceId>,
+                      "mac": "<macAddress>",
+                      "deviceName": "dev-<maccAddress>",
+                      "type": "cardputer",
+                      "category": "2",
+                      "deviceKey": "<deviceKey>",
+                      "status": "0",
+                      "delFlag": "0",
+                      "version": "V2.2.1"
+                  }
+              ]
+          },
+          "otherDevice": {
+              "tokenDeviceList": [],
+              "publicDeviceList": []
+          }
+      }
+  }
+  ```
+- **Notes:**  
+  - If `status` is set to 0, then the device is online, otherwaise if it is set to 1 then it is offline.
+  - If the device is not in a public state, then the device properties gets moved to `privateDeviceList`.
+  - If the device is about to get unbinded (?) in the bind settings then `delFlag` state will be set to 1.
+  - To get the UIFlow version that is ran on the device, refer to getting `version` in the response JSON objects.
+  - Other fields like `tokenDeviceList` may have the same fields like if the device is public/private but currently unsure.
 ---
 
 ## 6. Media Token Endpoint
