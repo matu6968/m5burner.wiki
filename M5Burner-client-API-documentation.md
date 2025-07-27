@@ -345,7 +345,7 @@ The base URL for admin-related firmware operations is set using a variable in th
   ```
 
 - **Notes:**  
-  - The category field can be any of one of those entries: `core`, `core2 & tough`, `cores3`, `stickc`, `stickv & unity`, `t-lite`, `atom`, `atoms3`, `timercam`, `paper`, `coreink`, `stamp`, `stamps3`, `capsule`, `dial`, `airq`, `cardputer`, `dinmeter`, `nanoc6`, `station`, `third party`
+  - The category field can be any of one of those entries: `core`, `core2 & tough`, `cores3`, `stickc`, `stickv & unity`, `t-lite`, `tab5`, `atom`, `atoms3`, `timercam`, `paper`, `coreink`, `stamp`, `stamps3`, `capsule`, `dial`, `airq`, `cardputer`, `dinmeter`, `nanoc6`, `station`, `third party`
   - The server does not care about matching entire case in the category field, it just cares if the server has text in that field or not, same thing for descriptions, as it can accept no description due to the length check and category picker being a client feature.
 
 - **Update Existing Firmware:**  
