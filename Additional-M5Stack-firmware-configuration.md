@@ -61,7 +61,29 @@ and then flash it with the following:
 <img src="http://m5burner.m5stack.com/cover/uiflow_core.png" alt="UIFlow cover for M5Stack Core" width="200" height="150"> 
 
 - No binding process or a account is required unlike on UIFlow2 but you need to generate a specially encoded .cfg file with the network credentials which it's specs are:
-  - serialized JSON,
-  - a 2‑byte header (which is created to store the length of the JSON string by splitting the length into two bytes).
-  - CRC checksum (CRC checksum is used over the header and the data buffer to verify integrity of the config)
-  - fixed-size buffer (0x1000 bytes) by constructing a concatenating the 2‑byte header, the data (JSON string) itself, and additional padding filled with 0xFF bytes with the first byte of that section overwritten by the CRC.
+   - 1 byte for SSID length
+   - SSID bytes
+   - 1 byte SSID CRC
+   - 49 bytes padding
+   - 1 byte for password length
+   - password bytes
+   - 1 byte password CRC
+   - remaining bytes filled with 0xFF
+
+To make one, refer to the [Python implementation of those algorithms](https://github.com/matu6968/m5burner/tree/main/m5burner-plugins-python).
+
+# 3. All TimerCam upload to x firmware images (timercam only)
+<img src="http://m5burner.m5stack.com/cover/timer_cam_uiflow_cover_.png" alt="TimerCam cover - upload image perodically to M5Stack server" width="200" height="150"> 
+
+- Requirements depend on the upload to x firmware type:
+  - upload to M5Stack server/stream via RTSP only requires WiFi credentials
+  - upload to SMB requires a SMB server setup
+  - upload to S3 bucket/Aliyun OSS (Object Storage Service) requires bucket configuration
+
+For all variants, it's specs are:
+- serialized JSON,
+- a 2‑byte header (which is created to store the length of the JSON string by splitting the length into two bytes).
+- CRC checksum (CRC checksum is used over the header and the data buffer to verify integrity of the config)
+- fixed-size buffer (0x1000 bytes) by constructing a concatenating the 2‑byte header, the data (JSON string) itself, and additional padding filled with 0xFF bytes with the first byte of that section overwritten by the CRC.
+
+To make one, refer to the [Python implementation of those algorithms](https://github.com/matu6968/m5burner/tree/main/m5burner-plugins-python).
